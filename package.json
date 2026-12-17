@@ -1,0 +1,17 @@
+{
+  "name": "daytick",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Metadata-driven personal habit and wellness tracker on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

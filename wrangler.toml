@@ -1,0 +1,14 @@
+name = "daytick"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Replace with the id returned by:
+#   wrangler kv namespace create DAYTICK_KV
+[[kv_namespaces]]
+binding = "DAYTICK_KV"
+id = "00000000000000000000000000000000"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
