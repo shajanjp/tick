@@ -4,7 +4,6 @@ import {
   todayString,
   addDays,
   formatDateShort,
-  formatWeekday,
   trackerEmoji,
   formatSummaryValue,
   formatEntryValue,
@@ -37,46 +36,57 @@ export default {
       );
     });
 
-    const chartData = computed(() => {
-      if (!trackerStats.value) return [];
-      const tracker = trackerStats.value.tracker;
-      const byDate = new Map(trackerStats.value.series.map((point) => [point.date, point]));
+    const rangeDates = computed(() => {
       const days = [];
       for (let offset = range.value - 1; offset >= 0; offset -= 1) {
         days.push(addDays(todayString(), -offset));
       }
+      return days;
+    });
 
-      return days.map((date) => {
-        const point = byDate.get(date);
-        let value = 0;
-        if (point) {
-          if (['counter', 'number', 'rating', 'time-duration'].includes(tracker.type)) {
-            value = Number(point.value) || 0;
-          } else if (tracker.type === 'boolean') {
-            value = point.raw ? 1 : 0;
-          } else {
-            value = 1;
-          }
+    const rangePeak = computed(() => {
+      const tracker = selectedTracker.value;
+      const series = trackerStats.value?.series || [];
+      if (!tracker) return 0;
+      const dateSet = new Set(rangeDates.value);
+      const totals = new Map();
+      for (const point of series) {
+        if (!dateSet.has(point.date)) continue;
+        if (tracker.type === 'boolean') {
+          if (point.raw === true) totals.set(point.date, 1);
+        } else if (['counter', 'number', 'rating', 'time-duration'].includes(tracker.type)) {
+          const value = Number(point.value) || 0;
+          totals.set(point.date, (totals.get(point.date) || 0) + value);
+        } else {
+          totals.set(point.date, (totals.get(point.date) || 0) + 1);
         }
-        return { date, value, hasData: Boolean(point) };
-      });
+      }
+      return Math.max(...totals.values(), 0);
     });
 
-    const chartMax = computed(() => {
-      const max = Math.max(...chartData.value.map((item) => item.value), 0);
-      return max > 0 ? max : 1;
+    const trendTitle = computed(() => {
+      const type = selectedTracker.value?.type;
+      if (type === 'boolean') return 'Consistency';
+      if (type === 'enum') return 'Choices over time';
+      if (type === 'time') return 'Times logged';
+      if (type === 'date' || type === 'datetime') return 'Timeline';
+      if (type === 'text' || type === 'textarea') return 'Log activity';
+      if (type === 'counter') return 'Daily total';
+      return 'Trend';
     });
 
-    const chartLabelStep = computed(() => {
-      if (range.value <= 7) return 1;
-      if (range.value <= 14) return 3;
-      return 7;
-    });
-
-    const activityMax = computed(() => {
-      const days = stats.value?.recentDays || [];
-      const max = Math.max(...days.map((day) => day.count), 0);
-      return max > 0 ? max : 1;
+    const trendHint = computed(() => {
+      const tracker = selectedTracker.value;
+      const summary = selectedSummary.value;
+      if (!tracker || !summary) return '';
+      if (tracker.type === 'boolean') {
+        return `${Math.round((summary.rate || 0) * 100)}% completion`;
+      }
+      if (['counter', 'number', 'rating', 'time-duration'].includes(tracker.type)) {
+        const unit = tracker.unit ? ` ${tracker.unit}` : '';
+        return rangePeak.value > 0 ? `Peak ${formatNumber(rangePeak.value)}${unit}` : '';
+      }
+      return `${summary.dataPoints || 0} ${summary.dataPoints === 1 ? 'entry' : 'entries'}`;
     });
 
     const selectedSummary = computed(() => trackerStats.value?.summary || null);
@@ -100,6 +110,12 @@ export default {
       }
 
       const cards = [];
+      if (tracker.type === 'enum') {
+        const choices = Object.entries(summary.choiceCounts || {}).sort((a, b) => b[1] - a[1]);
+        if (choices.length) {
+          cards.push({ label: 'Top choice', value: formatEntryValue(tracker, choices[0][0]) });
+        }
+      }
       if (['counter', 'time-duration'].includes(tracker.type) && summary.total !== undefined) {
         cards.push({ label: 'Total', value: `${formatNumber(summary.total)}${unit}` });
       }
@@ -159,10 +175,8 @@ export default {
       range.value = nextRange;
     }
 
-    function barHeight(value, max, hasData) {
-      if (!hasData) return '3px';
-      if (value <= 0) return '3px';
-      return `${Math.max(5, Math.round((value / max) * 100))}%`;
+    function hasSparkline(tracker) {
+      return Array.isArray(tracker.sparkline) && tracker.sparkline.some((value) => value !== null);
     }
 
     function fullTracker(summary) {
@@ -180,10 +194,10 @@ export default {
       range,
       query,
       filteredTrackers,
-      chartData,
-      chartMax,
-      chartLabelStep,
-      activityMax,
+      rangeDates,
+      rangePeak,
+      trendTitle,
+      trendHint,
       selectedSummary,
       selectedTracker,
       hasSelectedData,
@@ -191,13 +205,12 @@ export default {
       recentSeries,
       setRange,
       selectTracker,
-      barHeight,
+      hasSparkline,
       formatSummaryValue,
       fullTracker,
       formatEntryValue,
       formatNumber,
       formatDateShort,
-      formatWeekday,
       trackerEmoji,
       TYPE_LABELS,
     };
@@ -236,23 +249,16 @@ export default {
 
         <div class="mt-5 rounded-[18px] border border-hairline bg-white p-6 dark:border-white/10 dark:bg-[#1d1d1f]">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-ink dark:text-white">Activity - last 14 days</span>
-            <span class="text-[12px] tracking-[-0.12px] text-ink-muted dark:text-[#cccccc]">trackers logged per day</span>
+            <span class="text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-ink dark:text-white">Activity - last 12 weeks</span>
+            <span class="inline-flex items-center gap-1.5 text-[12px] tracking-[-0.12px] text-ink-muted dark:text-[#cccccc]">
+              Less
+              <span class="h-3 w-3 rounded-[3px] bg-black/[0.06] dark:bg-white/10"></span>
+              <span class="h-3 w-3 rounded-[3px] bg-primary/45 dark:bg-primary-dark/45"></span>
+              <span class="h-3 w-3 rounded-[3px] bg-primary dark:bg-primary-dark"></span>
+              More
+            </span>
           </div>
-          <div class="flex h-[110px] items-end gap-1 pt-2.5">
-            <div
-              v-for="day in stats.recentDays"
-              :key="day.date"
-              class="flex h-full min-w-[4px] flex-1 flex-col items-center justify-end gap-1"
-              :title="day.date + ': ' + day.count + ' logged'"
-            >
-              <div
-                class="w-full max-w-[26px] rounded-t-[5px] transition-[height] duration-300"
-                :class="day.count === 0 ? 'bg-black/5 dark:bg-white/10' : 'bg-primary dark:bg-primary-dark'"
-                :style="{ height: barHeight(day.count, activityMax, day.count > 0) }"
-              ></div>
-            </div>
-          </div>
+          <ActivityHeatmap v-if="stats.activityDays" :days="stats.activityDays" />
         </div>
 
         <!-- Sidebar + detail -->
@@ -300,9 +306,15 @@ export default {
                       {{ tracker.dataPoints }} {{ tracker.dataPoints === 1 ? 'entry' : 'entries' }}
                     </span>
                   </span>
-                  <span class="hidden shrink-0 text-right lg:block">
+                  <span class="hidden shrink-0 flex-col items-end lg:flex">
                     <span class="block max-w-[110px] truncate text-[13px] font-semibold leading-[1.29] tabular-nums text-ink dark:text-white" :title="formatSummaryValue(fullTracker(tracker), tracker)">{{ formatSummaryValue(fullTracker(tracker), tracker) }}</span>
-                    <span class="mt-0.5 block text-[11px] leading-none tracking-[-0.1px] text-ink-muted dark:text-[#cccccc]">{{ tracker.latest ? formatDateShort(tracker.latest.date) : 'No data' }}</span>
+                    <TrackerSparkline
+                      v-if="hasSparkline(tracker)"
+                      class="mt-1.5"
+                      :values="tracker.sparkline"
+                      :type="tracker.type"
+                    />
+                    <span v-else class="mt-1 block text-[11px] leading-none tracking-[-0.1px] text-ink-muted dark:text-[#cccccc]">No data</span>
                   </span>
                 </button>
               </div>
@@ -370,33 +382,16 @@ export default {
                 </div>
 
                 <div v-if="hasSelectedData">
-                  <div class="mb-2 flex items-center justify-between">
-                    <span class="text-[14px] font-semibold leading-[1.29] tracking-[-0.224px] text-ink dark:text-white">Trend</span>
-                    <span class="text-[12px] tracking-[-0.12px] text-ink-muted dark:text-[#cccccc]">Peak {{ formatNumber(chartMax) }}</span>
+                  <div class="mb-3 flex items-center justify-between">
+                    <span class="text-[14px] font-semibold leading-[1.29] tracking-[-0.224px] text-ink dark:text-white">{{ trendTitle }}</span>
+                    <span class="text-[12px] tracking-[-0.12px] text-ink-muted dark:text-[#cccccc]">{{ trendHint }}</span>
                   </div>
-                  <div class="flex h-[180px] items-end gap-1 pt-2.5">
-                    <div
-                      v-for="item in chartData"
-                      :key="item.date"
-                      class="flex h-full min-w-[4px] flex-1 flex-col items-center justify-end gap-1"
-                      :title="item.date + ': ' + (item.hasData ? formatEntryValue(selectedTracker, item.value) : 'No entry')"
-                    >
-                      <div
-                        class="w-full max-w-[26px] rounded-t-[5px] transition-[height] duration-300"
-                        :class="!item.hasData || item.value === 0 ? 'bg-black/5 dark:bg-white/10' : 'bg-primary dark:bg-primary-dark'"
-                        :style="{ height: barHeight(item.value, chartMax, item.hasData) }"
-                      ></div>
-                    </div>
-                  </div>
-                  <div class="mt-2 flex gap-1">
-                    <div
-                      v-for="(item, index) in chartData"
-                      :key="item.date"
-                      class="min-w-0 flex-1 text-center text-[11px] leading-none tracking-[-0.1px] text-ink-muted dark:text-[#cccccc]"
-                    >
-                      <span v-if="index % chartLabelStep === 0">{{ range >= 30 ? formatDateShort(item.date) : formatWeekday(item.date) }}</span>
-                    </div>
-                  </div>
+                  <TrackerChart
+                    :tracker="selectedTracker"
+                    :series="trackerStats.series"
+                    :dates="rangeDates"
+                    :summary="selectedSummary"
+                  />
                 </div>
 
                 <div

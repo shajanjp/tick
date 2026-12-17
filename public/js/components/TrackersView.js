@@ -30,6 +30,7 @@ function emptyForm() {
     allowMultipleSelection: false,
     maxRating: 5,
     step: 1,
+    goal: '',
   };
 }
 
@@ -82,6 +83,7 @@ export default {
         allowMultipleSelection: Boolean(tracker.config?.allowMultipleSelection),
         maxRating: tracker.config?.maxRating || 5,
         step: tracker.config?.step || 1,
+        goal: tracker.config?.goal ?? '',
       });
       showForm.value = true;
     }
@@ -147,6 +149,9 @@ export default {
       }
       if (form.type === 'rating') payload.config.maxRating = Number(form.maxRating) || 5;
       if (form.type === 'counter') payload.config.step = Number(form.step) || 1;
+      if (['counter', 'number', 'time-duration', 'rating'].includes(form.type) && Number(form.goal) > 0) {
+        payload.config.goal = Number(form.goal);
+      }
 
       return payload;
     }
@@ -362,6 +367,11 @@ export default {
           <div class="mb-4" v-if="form.type === 'counter'">
             <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Step</label>
             <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="number" min="0.1" step="any" v-model.number="form.step" />
+          </div>
+
+          <div class="mb-4" v-if="['counter', 'number', 'time-duration', 'rating'].includes(form.type)">
+            <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Daily goal (optional)</label>
+            <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="number" min="0" step="any" v-model.number="form.goal" :placeholder="form.unit ? 'e.g. 8 ' + form.unit : 'e.g. 8'" />
           </div>
 
           <div class="mb-4">

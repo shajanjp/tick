@@ -86,6 +86,21 @@ function summarizeTracker(tracker, records) {
   return summary;
 }
 
+
+function buildSparkline(tracker, recordsByDate, dates) {
+  return dates.map((date) => {
+    const record = recordsByDate.get(date);
+    if (!record || !hasEntry(record, tracker.id)) return null;
+    const raw = record.entries[tracker.id];
+    if (tracker.type === 'boolean') return raw === true ? 1 : 0;
+    if (NUMERIC_TYPES.has(tracker.type)) {
+      const value = numericValue(tracker, raw);
+      return value === null ? null : value;
+    }
+    return 1;
+  });
+}
+
 function computeStreaks(records) {
   const activeDates = records
     .filter((record) => Object.values(record.entries || {}).some((value) => value !== null && value !== undefined && !(Array.isArray(value) && value.length === 0) && value !== ''))
@@ -159,6 +174,13 @@ stats.get('/', async (c) => {
     return { date, count: record ? recordEntryCount(record) : 0 };
   });
 
+  const sparkDates = lastNDates(todayString(), 7);
+  const activityDates = lastNDates(todayString(), 84);
+  const activityDays = activityDates.map((date) => {
+    const record = recordsByDate.get(date);
+    return { date, count: record ? recordEntryCount(record) : 0 };
+  });
+
   const activeDates = records.filter((record) => recordEntryCount(record) > 0).map((record) => record.date);
 
   return c.json({
@@ -169,7 +191,11 @@ stats.get('/', async (c) => {
     lastDate: activeDates[activeDates.length - 1] || null,
     ...streaks,
     recentDays,
-    trackers: trackers.map((tracker) => summarizeTracker(tracker, records)),
+    activityDays,
+    trackers: trackers.map((tracker) => ({
+      ...summarizeTracker(tracker, records),
+      sparkline: buildSparkline(tracker, recordsByDate, sparkDates),
+    })),
   });
 });
 

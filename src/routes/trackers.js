@@ -53,6 +53,18 @@ function normalizeConfig(type, config, previousConfig = {}) {
     normalized.step = Number.isFinite(step) && step > 0 ? step : 1;
   }
 
+  const GOAL_TYPES = ['counter', 'number', 'time-duration', 'rating'];
+  if (GOAL_TYPES.includes(type)) {
+    const goal = Number(source.goal);
+    if (source.goal !== null && source.goal !== '' && Number.isFinite(goal) && goal > 0) {
+      normalized.goal = goal;
+    } else {
+      delete normalized.goal;
+    }
+  } else {
+    delete normalized.goal;
+  }
+
   return normalized;
 }
 
