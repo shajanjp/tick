@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import TrackerControl from './TrackerControl.js';
 import { store, notify, loadTrackers } from '../store.js';
 import {
   TYPE_LABELS,
@@ -36,6 +37,7 @@ function emptyForm() {
 
 export default {
   name: 'TrackersView',
+  components: { TrackerControl },
   setup() {
     const showForm = ref(false);
     const editingId = ref(null);
@@ -43,13 +45,51 @@ export default {
     const formError = ref('');
     const saving = ref(false);
     const form = reactive(emptyForm());
+    const previewValue = ref(null);
 
     const isEditing = computed(() => Boolean(editingId.value));
     const typeOptions = computed(() => Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label })));
     const iconOptions = computed(() => Object.entries(ICON_EMOJI));
 
+    const previewTracker = computed(() => {
+      const config = {};
+      if (form.type === 'enum') {
+        config.options = form.options
+          .map((option, index) => ({
+            id: option.id || camelCaseId(option.label) || `option${index + 1}`,
+            label: option.label || `Option ${index + 1}`,
+            emoji: option.emoji || '',
+            color: option.color || '#90A4AE',
+          }));
+        config.allowMultipleSelection = Boolean(form.allowMultipleSelection);
+      }
+      if (form.type === 'rating') config.maxRating = Number(form.maxRating) || 5;
+      if (form.type === 'counter') config.step = Number(form.step) || 1;
+      if (['counter', 'number', 'time-duration', 'rating'].includes(form.type) && Number(form.goal) > 0) {
+        config.goal = Number(form.goal);
+      }
+
+      return {
+        id: form.id || 'preview',
+        name: form.name.trim() || 'Untitled tracker',
+        description: form.description.trim(),
+        icon: form.icon,
+        category: form.category || 'General',
+        type: form.type,
+        unit: ['number', 'counter', 'time-duration'].includes(form.type) ? form.unit : '',
+        allowMultipleEntries: Boolean(form.allowMultipleEntries),
+        maxEntriesPerDay: form.allowMultipleEntries ? Number(form.maxEntriesPerDay) || 0 : 1,
+        config,
+      };
+    });
+
+    function setPreviewValue(value) {
+      previewValue.value = value;
+    }
+
     function resetForm() {
       Object.assign(form, emptyForm());
+      previewValue.value = null;
       formError.value = '';
       idTouched.value = false;
     }
@@ -92,6 +132,13 @@ export default {
       showForm.value = false;
       editingId.value = null;
     }
+
+    watch(
+      () => form.type,
+      () => {
+        previewValue.value = null;
+      },
+    );
 
     watch(
       () => form.name,
@@ -215,6 +262,9 @@ export default {
       openCreate,
       openEdit,
       closeForm,
+      previewTracker,
+      previewValue,
+      setPreviewValue,
       addOption,
       removeOption,
       submit,
@@ -281,7 +331,30 @@ export default {
 
       <div v-if="showForm" class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm sm:p-6" @click.self="closeForm">
         <div class="my-auto w-full max-w-[540px] rounded-[18px] border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1d1d1f]">
-          <h2 class="mb-5 text-[28px] font-semibold leading-[1.14] tracking-[-0.28px] text-ink dark:text-white">{{ isEditing ? 'Edit Tracker' : 'New Tracker' }}</h2>
+          <h2 class="mb-4 text-[28px] font-semibold leading-[1.14] tracking-[-0.28px] text-ink dark:text-white">{{ isEditing ? 'Edit Tracker' : 'New Tracker' }}</h2>
+
+          <div class="mb-5">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-[12px] font-semibold uppercase leading-[1.29] tracking-[0.06em] text-ink-muted dark:text-[#cccccc]">Preview</span>
+              <span class="text-[12px] tracking-[-0.12px] text-ink-muted dark:text-[#cccccc]">{{ TYPE_LABELS[form.type] }}</span>
+            </div>
+            <div class="rounded-[18px] border border-dashed border-hairline bg-pearl p-3 dark:border-white/15 dark:bg-[#2a2a2c]">
+              <div class="pointer-events-auto flex flex-col gap-4 rounded-[18px] border border-hairline bg-white p-5 dark:border-white/10 dark:bg-[#1d1d1f]">
+                <div class="flex items-start gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-primary/10 text-[20px] dark:bg-primary-dark/15">{{ trackerEmoji(previewTracker) }}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="truncate text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-ink dark:text-white">{{ previewTracker.name }}</div>
+                    <div v-if="previewTracker.description" class="mt-0.5 text-[14px] leading-[1.43] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">{{ previewTracker.description }}</div>
+                  </div>
+                </div>
+                <TrackerControl
+                  :tracker="previewTracker"
+                  :model-value="previewValue"
+                  @save="setPreviewValue"
+                />
+              </div>
+            </div>
+          </div>
 
           <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
             <div class="mb-4">
