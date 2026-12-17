@@ -175,7 +175,7 @@ stats.get('/', async (c) => {
   });
 
   const sparkDates = lastNDates(todayString(), 7);
-  const activityDates = lastNDates(todayString(), 84);
+  const activityDates = lastNDates(todayString(), 365);
   const activityDays = activityDates.map((date) => {
     const record = recordsByDate.get(date);
     return { date, count: record ? recordEntryCount(record) : 0 };

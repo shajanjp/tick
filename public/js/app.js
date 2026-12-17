@@ -2,13 +2,12 @@ import { store, loadTrackers } from './store.js';
 import TodayView from './components/TodayView.js';
 import InsightsView from './components/InsightsView.js';
 import TrackersView from './components/TrackersView.js';
-import { TrackerChart, ActivityHeatmap, TrackerSparkline } from './components/charts.js';
 
 const { createApp, ref, onMounted } = Vue;
 
 const App = {
   name: 'App',
-  components: { TodayView, InsightsView, TrackersView, TrackerChart, ActivityHeatmap, TrackerSparkline },
+  components: { TodayView, InsightsView, TrackersView },
   setup() {
     const tab = ref('today');
     const theme = ref(document.documentElement.classList.contains('dark') ? 'dark' : 'light');

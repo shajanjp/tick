@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { store, notify } from '../store.js';
+import { TrackerChart, ActivityHeatmap, TrackerSparkline } from './charts.js';
 import {
   todayString,
   addDays,
@@ -15,6 +16,7 @@ const { ref, computed, onMounted } = Vue;
 
 export default {
   name: 'InsightsView',
+  components: { TrackerChart, ActivityHeatmap, TrackerSparkline },
   setup() {
     const stats = ref(null);
     const loading = ref(true);
@@ -249,7 +251,7 @@ export default {
 
         <div class="mt-5 rounded-[18px] border border-hairline bg-white p-6 dark:border-white/10 dark:bg-[#1d1d1f]">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-ink dark:text-white">Activity - last 12 weeks</span>
+            <span class="text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-ink dark:text-white">Activity - last year</span>
             <span class="inline-flex items-center gap-1.5 text-[12px] tracking-[-0.12px] text-ink-muted dark:text-[#cccccc]">
               Less
               <span class="h-3 w-3 rounded-[3px] bg-black/[0.06] dark:bg-white/10"></span>

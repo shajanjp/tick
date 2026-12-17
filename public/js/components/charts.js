@@ -890,19 +890,40 @@ export const ActivityHeatmap = {
       return value > 0 ? value : 1;
     });
 
-    const cells = computed(() => {
+    const paddedCells = computed(() => {
       const days = props.days || [];
       if (!days.length) return [];
       const [year, month, day] = days[0].date.split('-').map(Number);
       const firstWeekday = (new Date(year, month - 1, day).getDay() + 6) % 7;
       const padded = Array.from({ length: firstWeekday }, () => null).concat(days);
       while (padded.length % 7 !== 0) padded.push(null);
-      return padded.map((item) => {
-        if (!item) return null;
+      return padded.map((item, index) => {
+        if (!item) return { key: `pad-${index}`, empty: true };
         const level = item.count === 0 ? 0 : Math.min(4, Math.ceil((item.count / max.value) * 4));
-        return { ...item, level };
+        return { ...item, level, key: item.date, empty: false };
       });
     });
+
+    const weekCount = computed(() => Math.ceil(paddedCells.value.length / 7));
+
+    const monthLabels = computed(() => {
+      const labels = new Array(weekCount.value).fill('');
+      for (let column = 0; column < weekCount.value; column += 1) {
+        for (let row = 0; row < 7; row += 1) {
+          const cell = paddedCells.value[column * 7 + row];
+          if (!cell || cell.empty) continue;
+          const [, month, day] = cell.date.split('-').map(Number);
+          if (day === 1 && !labels[column]) {
+            labels[column] = new Intl.DateTimeFormat(undefined, { month: 'short' }).format(
+              new Date(Number(cell.date.slice(0, 4)), month - 1, 1),
+            );
+          }
+        }
+      }
+      return labels;
+    });
+
+    const weekdayLabels = ['Mon', '', 'Wed', '', 'Fri', '', ''];
 
     function cellClass(level) {
       if (level === 0) return 'bg-black/[0.06] dark:bg-white/10';
@@ -912,23 +933,39 @@ export const ActivityHeatmap = {
       return 'bg-primary dark:bg-primary-dark';
     }
 
-    return { cells, cellClass, max };
+    return { paddedCells, weekCount, monthLabels, weekdayLabels, cellClass };
   },
   template: `
     <div class="overflow-x-auto pb-1">
-      <div
-        class="grid gap-[3px]"
-        :style="{ gridTemplateRows: 'repeat(7, 12px)', gridAutoFlow: 'column', gridAutoColumns: '12px' }"
-      >
-        <template v-for="(cell, index) in cells" :key="cell ? cell.date : 'pad-' + index">
+      <div class="min-w-[720px]">
+        <div
+          class="mb-1 grid gap-[3px] pl-[25px] text-[10px] leading-none text-ink-muted dark:text-[#cccccc]"
+          :style="{ gridTemplateColumns: 'repeat(' + weekCount + ', minmax(0, 1fr))' }"
+        >
+          <span v-for="(label, index) in monthLabels" :key="index" class="truncate">{{ label }}</span>
+        </div>
+        <div
+          class="grid gap-[3px]"
+          :style="{
+            gridTemplateRows: 'repeat(7, auto)',
+            gridTemplateColumns: '22px',
+            gridAutoFlow: 'column',
+            gridAutoColumns: 'minmax(0, 1fr)',
+          }"
+        >
+          <span
+            v-for="(label, index) in weekdayLabels"
+            :key="'day-' + index"
+            class="flex items-center text-[10px] leading-none text-ink-muted dark:text-[#cccccc]"
+          >{{ label }}</span>
           <div
-            v-if="cell"
-            class="h-3 w-3 rounded-[3px]"
-            :class="cellClass(cell.level)"
-            :title="cell.date + ': ' + cell.count + ' logged'"
+            v-for="cell in paddedCells"
+            :key="cell.key"
+            :title="cell.empty ? '' : cell.date + ': ' + cell.count + ' logged'"
+            class="aspect-square w-full rounded-[3px]"
+            :class="cell.empty ? '' : cellClass(cell.level)"
           ></div>
-          <div v-else class="h-3 w-3"></div>
-        </template>
+        </div>
       </div>
     </div>
   `,
