@@ -121,6 +121,14 @@ export function formatNumber(value) {
 export function formatEntryValue(tracker, value) {
   if (!hasValue(value)) return '';
 
+  if (
+    Array.isArray(value) &&
+    tracker.type !== 'enum' &&
+    !['counter', 'number', 'time-duration'].includes(tracker.type)
+  ) {
+    return value.map((item) => formatEntryValue(tracker, item)).join(', ');
+  }
+
   if (tracker.type === 'enum') {
     const options = tracker.config?.options || [];
     const findLabel = (item) => {

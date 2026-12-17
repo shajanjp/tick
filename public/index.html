@@ -5,34 +5,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f5f7" />
     <title>Daytick</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230071e3'/><path d='M50 20v34l24 14' stroke='white' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230066cc'/><path d='M50 20v34l24 14' stroke='white' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('daytick-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (error) {
+          // Theme preference unavailable; fall back to light.
+        }
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
+        darkMode: 'class',
         theme: {
           extend: {
             fontFamily: {
               sans: [
+                'SF Pro Display',
+                'SF Pro Text',
                 '-apple-system',
                 'BlinkMacSystemFont',
-                '"SF Pro Text"',
-                '"SF Pro Display"',
                 'Inter',
                 'system-ui',
                 'sans-serif',
               ],
             },
             colors: {
-              accent: '#0071e3',
+              primary: '#0066cc',
+              'primary-focus': '#0071e3',
+              'primary-dark': '#2997ff',
+              ink: '#1d1d1f',
+              'ink-muted': '#7a7a7a',
+              'ink-soft': '#333333',
+              parchment: '#f5f5f7',
+              pearl: '#fafafc',
+              hairline: '#e0e0e0',
+              'divider-soft': '#f0f0f0',
+              tile: '#272729',
+            },
+            boxShadow: {
+              product: '3px 5px 30px rgba(0, 0, 0, 0.22)',
             },
           },
         },
       };
     </script>
-    <link rel="stylesheet" href="/styles.css" />
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   </head>
-  <body>
+  <body class="bg-parchment text-ink antialiased dark:bg-black dark:text-white">
     <div id="app"></div>
     <script type="module" src="/js/app.js"></script>
   </body>

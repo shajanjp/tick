@@ -236,22 +236,33 @@ export default {
     };
   },
   template: `
-    <div class="tracker-control">
+    <div>
       <!-- Multiple entry trackers -->
       <template v-if="multiple">
         <!-- counter (multi) -->
         <template v-if="type === 'counter'">
           <div class="flex items-center justify-between">
             <div>
-              <div class="stepper-value">{{ formatNumber(counterTotal) }}</div>
-              <div class="text-xs" style="color: var(--text-tertiary)">{{ tracker.unit || 'total' }}</div>
+              <div class="text-[34px] font-semibold leading-none tracking-[-0.374px] tabular-nums text-ink dark:text-white">{{ formatNumber(counterTotal) }}</div>
+              <div class="mt-1 text-[14px] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">{{ tracker.unit || 'total' }}</div>
             </div>
-            <div class="stepper">
-              <button class="stepper-btn" type="button" aria-label="Remove one" @click="removeCounterEntry" :disabled="entries.length === 0">−</button>
-              <button class="stepper-btn" type="button" aria-label="Add one" @click="addCounterEntry">+</button>
+            <div class="flex items-center gap-2">
+              <button
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-xl leading-none text-ink transition-transform active:scale-95 disabled:opacity-40 dark:bg-white/10 dark:text-white"
+                type="button"
+                aria-label="Remove one"
+                :disabled="entries.length === 0"
+                @click="removeCounterEntry"
+              >−</button>
+              <button
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-xl leading-none text-ink transition-transform active:scale-95 disabled:opacity-40 dark:bg-white/10 dark:text-white"
+                type="button"
+                aria-label="Add one"
+                @click="addCounterEntry"
+              >+</button>
             </div>
           </div>
-          <div v-if="entries.length > 0" class="text-xs mt-2" style="color: var(--text-tertiary)">
+          <div v-if="entries.length > 0" class="mt-2 text-[14px] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">
             {{ entries.length }} {{ entries.length === 1 ? 'entry' : 'entries' }} today
           </div>
         </template>
@@ -259,22 +270,33 @@ export default {
         <!-- boolean (multi) -->
         <template v-else-if="type === 'boolean'">
           <div class="flex items-center justify-between">
-            <div class="stepper-value">{{ entries.length }}</div>
+            <div class="text-[34px] font-semibold leading-none tracking-[-0.374px] tabular-nums text-ink dark:text-white">{{ entries.length }}</div>
             <div class="flex gap-2">
-              <button class="icon-btn" type="button" aria-label="Remove last" @click="removeEntryAt(entries.length - 1)" :disabled="entries.length === 0">−</button>
-              <button class="icon-btn" type="button" aria-label="Add one" @click="appendEntry(true)">+</button>
+              <button
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-xl leading-none text-ink transition-transform active:scale-95 disabled:opacity-40 dark:bg-white/10 dark:text-white"
+                type="button"
+                aria-label="Remove last"
+                :disabled="entries.length === 0"
+                @click="removeEntryAt(entries.length - 1)"
+              >−</button>
+              <button
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-xl leading-none text-ink transition-transform active:scale-95 disabled:opacity-40 dark:bg-white/10 dark:text-white"
+                type="button"
+                aria-label="Add one"
+                @click="appendEntry(true)"
+              >+</button>
             </div>
           </div>
         </template>
 
         <!-- enum (multi) -->
         <template v-else-if="type === 'enum'">
-          <div class="chips">
+          <div class="flex flex-wrap gap-2">
             <button
               v-for="option in enumOptions"
               :key="option.id"
               type="button"
-              class="chip"
+              class="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[14px] tracking-[-0.224px] transition-transform active:scale-95 border-black/10 bg-white text-ink dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white"
               @click="appendEntry(option.id)"
             >
               <span v-if="option.emoji">{{ option.emoji }}</span>{{ option.label }}
@@ -284,12 +306,12 @@ export default {
 
         <!-- rating (multi) -->
         <template v-else-if="type === 'rating'">
-          <div class="stars">
+          <div class="flex items-center gap-1">
             <button
               v-for="n in maxRating"
               :key="n"
               type="button"
-              class="star-btn"
+              class="px-0.5 text-[28px] leading-none transition-transform active:scale-90 text-black/15 dark:text-white/25"
               :aria-label="'Add ' + n + ' stars'"
               @click="appendEntry(n)"
             >★</button>
@@ -298,60 +320,69 @@ export default {
 
         <!-- datetime (multi) -->
         <template v-else-if="type === 'datetime'">
-          <div class="input-group">
-            <input class="input" type="datetime-local" v-model="appendDatetime" />
-            <button class="btn btn-secondary" type="button" @click="appendDatetimeEntry">Add</button>
+          <div class="flex items-center gap-2">
+            <input class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="datetime-local" v-model="appendDatetime" />
+            <button class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-primary px-5 text-[15px] leading-none text-primary transition-transform active:scale-95 dark:border-primary-dark dark:text-primary-dark" type="button" @click="appendDatetimeEntry">Add</button>
           </div>
         </template>
 
         <!-- date / time (multi) -->
         <template v-else-if="type === 'date'">
-          <div class="input-group">
-            <input class="input" type="date" v-model="appendDate" />
-            <button class="btn btn-secondary" type="button" @click="appendDateEntry">Add</button>
+          <div class="flex items-center gap-2">
+            <input class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="date" v-model="appendDate" />
+            <button class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-primary px-5 text-[15px] leading-none text-primary transition-transform active:scale-95 dark:border-primary-dark dark:text-primary-dark" type="button" @click="appendDateEntry">Add</button>
           </div>
         </template>
         <template v-else-if="type === 'time'">
-          <div class="input-group">
-            <input class="input" type="time" v-model="appendTime" />
-            <button class="btn btn-secondary" type="button" @click="appendTimeEntry">Add</button>
+          <div class="flex items-center gap-2">
+            <input class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="time" v-model="appendTime" />
+            <button class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-primary px-5 text-[15px] leading-none text-primary transition-transform active:scale-95 dark:border-primary-dark dark:text-primary-dark" type="button" @click="appendTimeEntry">Add</button>
           </div>
         </template>
 
         <!-- number / duration (multi) -->
         <template v-else-if="type === 'number' || type === 'time-duration'">
-          <div class="input-group">
+          <div class="flex items-center gap-2">
             <input
-              class="input"
+              class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11"
               type="number"
               inputmode="decimal"
               v-model="appendNumber"
               :placeholder="type === 'time-duration' ? 'Minutes' : 'Value'"
               @keydown.enter.prevent="appendNumberEntry"
             />
-            <button class="btn btn-secondary" type="button" @click="appendNumberEntry">Add</button>
+            <button class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-primary px-5 text-[15px] leading-none text-primary transition-transform active:scale-95 dark:border-primary-dark dark:text-primary-dark" type="button" @click="appendNumberEntry">Add</button>
           </div>
         </template>
 
         <!-- text / textarea (multi) -->
         <template v-else>
-          <div class="input-group">
+          <div class="flex items-center gap-2">
             <input
-              class="input"
+              class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11"
               type="text"
               v-model="appendText"
               placeholder="Add entry"
               @keydown.enter.prevent="appendTextEntry"
             />
-            <button class="btn btn-secondary" type="button" @click="appendTextEntry">Add</button>
+            <button class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-primary px-5 text-[15px] leading-none text-primary transition-transform active:scale-95 dark:border-primary-dark dark:text-primary-dark" type="button" @click="appendTextEntry">Add</button>
           </div>
         </template>
 
         <!-- Existing entries -->
-        <div v-if="entries.length > 0 && type !== 'counter'" class="chips mt-3">
-          <span v-for="(entry, index) in entries" :key="index" class="chip">
+        <div v-if="entries.length > 0 && type !== 'counter'" class="mt-3 flex flex-wrap gap-2">
+          <span
+            v-for="(entry, index) in entries"
+            :key="index"
+            class="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-[14px] tracking-[-0.224px] text-ink dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white"
+          >
             {{ formatEntryValue(tracker, entry) }}
-            <button type="button" class="chip-remove" :aria-label="'Remove entry'" @click="removeEntryAt(index)">×</button>
+            <button
+              type="button"
+              class="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[12px] leading-none text-ink-muted transition-colors hover:bg-black/20 dark:bg-white/15 dark:text-[#cccccc]"
+              aria-label="Remove entry"
+              @click="removeEntryAt(index)"
+            >×</button>
           </span>
         </div>
       </template>
@@ -360,17 +391,22 @@ export default {
       <template v-else>
         <!-- boolean -->
         <template v-if="type === 'boolean'">
-          <div class="boolean-row">
-            <span class="text-sm" style="color: var(--text-secondary)">{{ boolValue ? 'Yes' : 'Not yet' }}</span>
+          <div class="flex items-center justify-between gap-4">
+            <span class="text-[15px] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">{{ boolValue ? 'Yes' : 'Not yet' }}</span>
             <button
               type="button"
-              class="switch"
-              :class="{ on: boolValue }"
+              class="relative h-8 w-[52px] shrink-0 rounded-full p-0 transition-colors"
+              :class="boolValue ? 'bg-primary dark:bg-primary-dark' : 'bg-black/15 dark:bg-white/20'"
               role="switch"
               :aria-checked="boolValue"
               :aria-label="tracker.name"
               @click="toggleBool"
-            ></button>
+            >
+              <span
+                class="absolute left-0.5 top-0.5 h-7 w-7 rounded-full bg-white ring-1 ring-black/10 transition-transform"
+                :class="boolValue ? 'translate-x-5' : 'translate-x-0'"
+              ></span>
+            </button>
           </div>
         </template>
 
@@ -378,21 +414,31 @@ export default {
         <template v-else-if="type === 'counter'">
           <div class="flex items-center justify-between">
             <div>
-              <div class="stepper-value">{{ formatNumber(counterValue) }}</div>
-              <div class="text-xs" style="color: var(--text-tertiary)">{{ tracker.unit || '' }}</div>
+              <div class="text-[34px] font-semibold leading-none tracking-[-0.374px] tabular-nums text-ink dark:text-white">{{ formatNumber(counterValue) }}</div>
+              <div class="mt-1 text-[14px] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">{{ tracker.unit || '' }}</div>
             </div>
-            <div class="stepper">
-              <button class="stepper-btn" type="button" aria-label="Decrease" @click="adjustCounter(-1)">−</button>
-              <button class="stepper-btn" type="button" aria-label="Increase" @click="adjustCounter(1)">+</button>
+            <div class="flex items-center gap-2">
+              <button
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-xl leading-none text-ink transition-transform active:scale-95 disabled:opacity-40 dark:bg-white/10 dark:text-white"
+                type="button"
+                aria-label="Decrease"
+                @click="adjustCounter(-1)"
+              >−</button>
+              <button
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-xl leading-none text-ink transition-transform active:scale-95 disabled:opacity-40 dark:bg-white/10 dark:text-white"
+                type="button"
+                aria-label="Increase"
+                @click="adjustCounter(1)"
+              >+</button>
             </div>
           </div>
         </template>
 
         <!-- number -->
         <template v-else-if="type === 'number'">
-          <div class="input-group">
+          <div class="flex items-center gap-2">
             <input
-              class="input"
+              class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11"
               type="number"
               inputmode="decimal"
               v-model="draftNumber"
@@ -401,15 +447,15 @@ export default {
               @change="saveNumber"
               @keydown.enter.prevent="$event.target.blur()"
             />
-            <span v-if="tracker.unit" class="unit-label">{{ tracker.unit }}</span>
+            <span v-if="tracker.unit" class="shrink-0 text-[14px] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">{{ tracker.unit }}</span>
           </div>
         </template>
 
         <!-- time duration -->
         <template v-else-if="type === 'time-duration'">
-          <div class="input-group">
+          <div class="flex items-center gap-2">
             <input
-              class="input"
+              class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11"
               type="number"
               inputmode="numeric"
               min="0"
@@ -418,15 +464,15 @@ export default {
               @change="saveNumber"
               @keydown.enter.prevent="$event.target.blur()"
             />
-            <span class="unit-label">{{ tracker.unit || 'min' }}</span>
+            <span class="shrink-0 text-[14px] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">{{ tracker.unit || 'min' }}</span>
           </div>
-          <div class="chips mt-2">
+          <div class="mt-2 flex flex-wrap gap-2">
             <button
               v-for="minutes in durationPresets"
               :key="minutes"
               type="button"
-              class="chip"
-              :class="{ selected: Number(modelValue) === minutes }"
+              class="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[14px] tracking-[-0.224px] transition-transform active:scale-95"
+              :class="Number(modelValue) === minutes ? 'border-primary bg-primary/10 text-primary dark:border-primary-dark dark:bg-primary-dark/15 dark:text-primary-dark' : 'border-black/10 bg-white text-ink dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white'"
               @click="saveDurationPreset(minutes)"
             >{{ minutes }}m</button>
           </div>
@@ -434,28 +480,28 @@ export default {
 
         <!-- time -->
         <template v-else-if="type === 'time'">
-          <input class="input" type="time" :value="modelValue || ''" @change="saveDirect" />
+          <input class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="time" :value="modelValue || ''" @change="saveDirect" />
         </template>
 
         <!-- date -->
         <template v-else-if="type === 'date'">
-          <input class="input" type="date" :value="modelValue || ''" @change="saveDirect" />
+          <input class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="date" :value="modelValue || ''" @change="saveDirect" />
         </template>
 
         <!-- datetime -->
         <template v-else-if="type === 'datetime'">
-          <input class="input" type="datetime-local" v-model="draftDatetime" @change="saveDatetime" />
+          <input class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="datetime-local" v-model="draftDatetime" @change="saveDatetime" />
         </template>
 
         <!-- enum -->
         <template v-else-if="type === 'enum'">
-          <div class="chips">
+          <div class="flex flex-wrap gap-2">
             <button
               v-for="option in enumOptions"
               :key="option.id"
               type="button"
-              class="chip"
-              :class="{ selected: isEnumSelected(option.id) }"
+              class="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[14px] tracking-[-0.224px] transition-transform active:scale-95"
+              :class="isEnumSelected(option.id) ? 'border-primary bg-primary/10 text-primary dark:border-primary-dark dark:bg-primary-dark/15 dark:text-primary-dark' : 'border-black/10 bg-white text-ink dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white'"
               @click="toggleEnum(option.id)"
             >
               <span v-if="option.emoji">{{ option.emoji }}</span>{{ option.label }}
@@ -465,13 +511,13 @@ export default {
 
         <!-- rating -->
         <template v-else-if="type === 'rating'">
-          <div class="stars">
+          <div class="flex items-center gap-1">
             <button
               v-for="n in maxRating"
               :key="n"
               type="button"
-              class="star-btn"
-              :class="{ active: n <= ratingValue }"
+              class="px-0.5 text-[28px] leading-none transition-transform active:scale-90"
+              :class="n <= ratingValue ? 'text-primary dark:text-primary-dark' : 'text-black/15 dark:text-white/25'"
               :aria-label="n + ' stars'"
               @click="setRating(n)"
             >★</button>
@@ -481,7 +527,7 @@ export default {
         <!-- text -->
         <template v-else-if="type === 'text'">
           <input
-            class="input"
+            class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11"
             type="text"
             v-model="draft"
             maxlength="500"
@@ -494,7 +540,7 @@ export default {
         <!-- textarea -->
         <template v-else-if="type === 'textarea'">
           <textarea
-            class="textarea"
+            class="w-full min-w-0 flex-1 rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] min-h-[84px] resize-y py-2.5 leading-[1.5]"
             v-model="draft"
             maxlength="10000"
             placeholder="Write your thoughts"

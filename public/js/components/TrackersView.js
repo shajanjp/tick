@@ -221,54 +221,72 @@ export default {
   },
   template: `
     <div>
-      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="page-heading">Trackers</h1>
-          <p class="page-subtitle">Define what you want to track</p>
+          <h1 class="text-[40px] font-semibold leading-[1.1] tracking-[-0.28px] text-ink dark:text-white">Trackers</h1>
+          <p class="mt-1 text-[17px] leading-[1.47] tracking-[-0.374px] text-ink-muted dark:text-[#cccccc]">Define what you want to track</p>
         </div>
-        <button class="btn" type="button" @click="openCreate">+ New Tracker</button>
+        <button
+          class="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-[15px] leading-none text-white transition-transform active:scale-95 disabled:opacity-40"
+          type="button"
+          @click="openCreate"
+        >+ New Tracker</button>
       </div>
 
-      <div v-if="!store.trackersLoaded" class="placeholder-grid">
-        <div v-for="n in 4" :key="n" class="skeleton" style="height: 80px;"></div>
+      <div v-if="!store.trackersLoaded" class="grid grid-cols-1 gap-4">
+        <div v-for="n in 4" :key="n" class="h-20 animate-pulse rounded-[18px] bg-black/5 dark:bg-white/10"></div>
       </div>
 
-      <div v-else-if="store.trackers.length === 0" class="empty-state card">
-        <h3>No trackers defined</h3>
-        <p>Create a tracker to start tracking your habits.</p>
+      <div v-else-if="store.trackers.length === 0" class="rounded-[18px] border border-hairline bg-white px-6 py-16 text-center dark:border-white/10 dark:bg-[#1d1d1f]">
+        <h3 class="text-[28px] font-semibold leading-[1.14] tracking-[0.196px] text-ink dark:text-white">No trackers defined</h3>
+        <p class="mt-2 text-[17px] leading-[1.47] tracking-[-0.374px] text-ink-muted dark:text-[#cccccc]">Create a tracker to start tracking your habits.</p>
       </div>
 
-      <div v-else class="card" style="overflow: hidden;">
-        <div v-for="tracker in store.trackers" :key="tracker.id" class="manage-row">
-          <div class="tracker-icon">{{ trackerEmoji(tracker) }}</div>
+      <div v-else class="overflow-hidden rounded-[18px] border border-hairline bg-white dark:border-white/10 dark:bg-[#1d1d1f]">
+        <div
+          v-for="tracker in store.trackers"
+          :key="tracker.id"
+          class="flex items-center gap-4 border-b border-divider-soft px-6 py-4 last:border-b-0 dark:border-white/10"
+        >
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-primary/10 text-[20px] dark:bg-primary-dark/15">{{ trackerEmoji(tracker) }}</div>
           <div class="min-w-0 flex-1">
-            <div class="tracker-title">
-              {{ tracker.name }}
-              <span class="type-badge">{{ TYPE_LABELS[tracker.type] }}</span>
-              <span v-if="tracker.allowMultipleEntries" class="type-badge">Multiple</span>
+            <div class="flex flex-wrap items-center gap-2 text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-ink dark:text-white">
+              <span>{{ tracker.name }}</span>
+              <span class="inline-flex items-center rounded-full bg-black/5 px-2.5 py-1 text-[12px] font-normal tracking-[-0.12px] text-ink-muted dark:bg-white/10 dark:text-[#cccccc]">{{ TYPE_LABELS[tracker.type] }}</span>
+              <span v-if="tracker.allowMultipleEntries" class="inline-flex items-center rounded-full bg-black/5 px-2.5 py-1 text-[12px] font-normal tracking-[-0.12px] text-ink-muted dark:bg-white/10 dark:text-[#cccccc]">Multiple</span>
             </div>
-            <div class="tracker-description">
+            <div class="mt-0.5 truncate text-[14px] leading-[1.43] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">
               {{ tracker.id }} · {{ tracker.category }}<span v-if="tracker.unit"> · {{ tracker.unit }}</span>
             </div>
           </div>
-          <button class="btn btn-secondary" type="button" @click="openEdit(tracker)">Edit</button>
-          <button class="btn btn-danger" type="button" @click="remove(tracker)">Delete</button>
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              class="inline-flex h-10 items-center justify-center rounded-[11px] border-[3px] border-divider-soft bg-pearl px-4 text-[14px] leading-none tracking-[-0.224px] text-ink-soft transition-transform active:scale-95 dark:border-white/10 dark:bg-[#2a2a2c] dark:text-white"
+              type="button"
+              @click="openEdit(tracker)"
+            >Edit</button>
+            <button
+              class="inline-flex h-10 items-center justify-center rounded-full bg-[#b3261e]/10 px-4 text-[14px] leading-none tracking-[-0.224px] text-[#b3261e] transition-transform active:scale-95 dark:bg-[#ff453a]/15 dark:text-[#ff6961]"
+              type="button"
+              @click="remove(tracker)"
+            >Delete</button>
+          </div>
         </div>
       </div>
 
-      <div v-if="showForm" class="modal-backdrop" @click.self="closeForm">
-        <div class="modal">
-          <h2 class="modal-title">{{ isEditing ? 'Edit Tracker' : 'New Tracker' }}</h2>
+      <div v-if="showForm" class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm sm:p-6" @click.self="closeForm">
+        <div class="my-auto w-full max-w-[540px] rounded-[18px] border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1d1d1f]">
+          <h2 class="mb-5 text-[28px] font-semibold leading-[1.14] tracking-[-0.28px] text-ink dark:text-white">{{ isEditing ? 'Edit Tracker' : 'New Tracker' }}</h2>
 
-          <div class="form-grid">
-            <div class="form-row">
-              <label class="field-label">Name</label>
-              <input class="input" type="text" v-model="form.name" placeholder="e.g. Water" maxlength="80" />
+          <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <div class="mb-4">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Name</label>
+              <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="text" v-model="form.name" placeholder="e.g. Water" maxlength="80" />
             </div>
-            <div class="form-row">
-              <label class="field-label">Id</label>
+            <div class="mb-4">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Id</label>
               <input
-                class="input"
+                class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11 disabled:bg-black/5 disabled:text-ink-muted dark:disabled:bg-white/10 dark:disabled:text-[#cccccc]"
                 type="text"
                 v-model="form.id"
                 :disabled="isEditing"
@@ -278,94 +296,98 @@ export default {
             </div>
           </div>
 
-          <div class="form-grid">
-            <div class="form-row">
-              <label class="field-label">Type</label>
-              <select class="select" v-model="form.type">
+          <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <div class="mb-4">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Type</label>
+              <select class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white h-11" v-model="form.type">
                 <option v-for="option in typeOptions" :key="option.value" :value="option.value">
                   {{ option.label }}
                 </option>
               </select>
             </div>
-            <div class="form-row">
-              <label class="field-label">Category</label>
-              <input class="input" type="text" v-model="form.category" placeholder="General" maxlength="40" />
+            <div class="mb-4">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Category</label>
+              <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="text" v-model="form.category" placeholder="General" maxlength="40" />
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="field-label">Description</label>
-            <input class="input" type="text" v-model="form.description" placeholder="Optional helper text" maxlength="200" />
+          <div class="mb-4">
+            <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Description</label>
+            <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="text" v-model="form.description" placeholder="Optional helper text" maxlength="200" />
           </div>
 
-          <div class="form-grid">
-            <div class="form-row">
-              <label class="field-label">Icon</label>
-              <select class="select" v-model="form.icon">
+          <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <div class="mb-4">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Icon</label>
+              <select class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white h-11" v-model="form.icon">
                 <option value="">Auto (by type)</option>
                 <option v-for="[key, emoji] in iconOptions" :key="key" :value="key">{{ emoji }} {{ key }}</option>
               </select>
             </div>
-            <div class="form-row" v-if="['number', 'counter', 'time-duration'].includes(form.type)">
-              <label class="field-label">Unit</label>
-              <input class="input" type="text" v-model="form.unit" placeholder="kg, glasses, min" maxlength="20" />
+            <div class="mb-4" v-if="['number', 'counter', 'time-duration'].includes(form.type)">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Unit</label>
+              <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="text" v-model="form.unit" placeholder="kg, glasses, min" maxlength="20" />
             </div>
           </div>
 
           <!-- Type-specific config -->
           <template v-if="form.type === 'enum'">
-            <div class="form-row">
-              <label class="field-label">Options</label>
-              <div v-for="(option, index) in form.options" :key="index" class="flex gap-2 mb-2 items-center">
-                <input class="input" style="width: 56px; text-align: center;" type="text" v-model="option.emoji" placeholder="😊" maxlength="4" />
-                <input class="input" type="text" v-model="option.label" placeholder="Label" maxlength="60" @input="option.id = option.id || ''" />
-                <input class="input" style="width: 84px;" type="text" v-model="option.id" placeholder="id" maxlength="40" />
-                <button class="icon-btn" type="button" aria-label="Remove option" @click="removeOption(index)">×</button>
+            <div class="mb-4">
+              <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Options</label>
+              <div v-for="(option, index) in form.options" :key="index" class="mb-2 flex items-center gap-2">
+                <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11 w-14 px-2 text-center" type="text" v-model="option.emoji" placeholder="😊" maxlength="4" />
+                <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11 min-w-0 flex-1" type="text" v-model="option.label" placeholder="Label" maxlength="60" @input="option.id = option.id || ''" />
+                <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11 w-24 px-3" type="text" v-model="option.id" placeholder="id" maxlength="40" />
+                <button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 text-lg leading-none text-ink transition-transform active:scale-95 dark:bg-white/10 dark:text-white" type="button" aria-label="Remove option" @click="removeOption(index)">×</button>
               </div>
-              <button class="btn btn-secondary" type="button" @click="addOption">+ Add option</button>
+              <button
+                class="mt-1 inline-flex h-10 items-center justify-center rounded-full border border-primary px-4 text-[14px] leading-none tracking-[-0.224px] text-primary transition-transform active:scale-95 dark:border-primary-dark dark:text-primary-dark"
+                type="button"
+                @click="addOption"
+              >+ Add option</button>
             </div>
-            <div class="form-row">
-              <label class="checkbox-row">
-                <input type="checkbox" v-model="form.allowMultipleSelection" />
+            <div class="mb-4">
+              <label class="flex items-center gap-2 text-[14px] leading-[1.43] tracking-[-0.224px] text-ink dark:text-white">
+                <input class="h-4 w-4 accent-primary dark:accent-primary-dark" type="checkbox" v-model="form.allowMultipleSelection" />
                 Allow selecting multiple options
               </label>
             </div>
           </template>
 
-          <div class="form-row" v-if="form.type === 'rating'">
-            <label class="field-label">Maximum rating</label>
-            <input class="input" type="number" min="1" max="10" v-model.number="form.maxRating" />
+          <div class="mb-4" v-if="form.type === 'rating'">
+            <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Maximum rating</label>
+            <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="number" min="1" max="10" v-model.number="form.maxRating" />
           </div>
 
-          <div class="form-row" v-if="form.type === 'counter'">
-            <label class="field-label">Step</label>
-            <input class="input" type="number" min="0.1" step="any" v-model.number="form.step" />
+          <div class="mb-4" v-if="form.type === 'counter'">
+            <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Step</label>
+            <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="number" min="0.1" step="any" v-model.number="form.step" />
           </div>
 
-          <div class="form-row">
-            <label class="checkbox-row">
-              <input type="checkbox" v-model="form.allowMultipleEntries" />
+          <div class="mb-4">
+            <label class="flex items-center gap-2 text-[14px] leading-[1.43] tracking-[-0.224px] text-ink dark:text-white">
+              <input class="h-4 w-4 accent-primary dark:accent-primary-dark" type="checkbox" v-model="form.allowMultipleEntries" />
               Allow multiple entries per day
             </label>
           </div>
 
-          <div class="form-row" v-if="form.allowMultipleEntries">
-            <label class="field-label">Max entries per day (0 = unlimited)</label>
-            <input class="input" type="number" min="0" v-model.number="form.maxEntriesPerDay" />
+          <div class="mb-4" v-if="form.allowMultipleEntries">
+            <label class="mb-1.5 block text-[14px] leading-[1.29] tracking-[-0.224px] text-ink-muted dark:text-[#cccccc]">Max entries per day (0 = unlimited)</label>
+            <input class="w-full rounded-[11px] border border-black/[0.12] bg-white px-4 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-primary-focus focus:ring-2 focus:ring-primary-focus/20 dark:border-white/15 dark:bg-[#2a2a2c] dark:text-white dark:placeholder:text-[#7a7a7a] h-11" type="number" min="0" v-model.number="form.maxEntriesPerDay" />
           </div>
 
-          <div class="form-row">
-            <label class="checkbox-row">
-              <input type="checkbox" v-model="form.showInDashboard" />
+          <div class="mb-4">
+            <label class="flex items-center gap-2 text-[14px] leading-[1.43] tracking-[-0.224px] text-ink dark:text-white">
+              <input class="h-4 w-4 accent-primary dark:accent-primary-dark" type="checkbox" v-model="form.showInDashboard" />
               Show in dashboard insights
             </label>
           </div>
 
-          <div v-if="formError" class="text-sm mb-3" style="color: var(--red)">{{ formError }}</div>
+          <div v-if="formError" class="mb-4 text-[14px] tracking-[-0.224px] text-[#b3261e] dark:text-[#ff6961]">{{ formError }}</div>
 
-          <div class="flex justify-end gap-2">
-            <button class="btn btn-secondary" type="button" @click="closeForm" :disabled="saving">Cancel</button>
-            <button class="btn" type="button" @click="submit" :disabled="saving">
+          <div class="flex items-center justify-end gap-2">
+            <button class="inline-flex h-11 items-center justify-center rounded-full border border-primary px-5 text-[15px] leading-none text-primary transition-transform active:scale-95 disabled:opacity-40 dark:border-primary-dark dark:text-primary-dark" type="button" @click="closeForm" :disabled="saving">Cancel</button>
+            <button class="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-[15px] leading-none text-white transition-transform active:scale-95 disabled:opacity-40" type="button" @click="submit" :disabled="saving">
               {{ saving ? 'Saving...' : isEditing ? 'Save changes' : 'Create tracker' }}
             </button>
           </div>
